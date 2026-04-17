@@ -1,0 +1,1880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Convergence Blueprint: Evans + Di Giovanni</title>
+<style>
+  :root {
+    --bg: #08090d;
+    --surface: #12141a;
+    --card: #1a1d26;
+    --card-hover: #222630;
+    --border: #2a2d38;
+    --border-light: #363a48;
+    --text: #e8e8ec;
+    --text-secondary: #8b8fa0;
+    --text-muted: #5c6070;
+    --gold: #d4a84b;
+    --gold-light: #f0c870;
+    --gold-dim: rgba(212,168,75,0.15);
+    --blue: #4a9eff;
+    --blue-dim: rgba(74,158,255,0.12);
+    --green: #4ade80;
+    --green-dim: rgba(74,222,128,0.12);
+    --red: #ef4444;
+    --purple: #a78bfa;
+    --purple-dim: rgba(167,139,250,0.12);
+    --sidebar-w: 280px;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    position: fixed;
+    top: 0; left: 0;
+    width: var(--sidebar-w);
+    height: 100vh;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 24px 0;
+    overflow-y: auto;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+  }
+  .sidebar-brand {
+    padding: 0 24px 20px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 12px;
+  }
+  .sidebar-brand .logo {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 4px;
+  }
+  .sidebar-brand .title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.3;
+  }
+  .sidebar-brand .subtitle {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+  .nav-section {
+    padding: 8px 16px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-top: 8px;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 24px;
+    font-size: 13.5px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.15s;
+    border-left: 2px solid transparent;
+  }
+  .nav-item:hover {
+    color: var(--text);
+    background: rgba(255,255,255,0.03);
+  }
+  .nav-item.active {
+    color: var(--gold);
+    border-left-color: var(--gold);
+    background: var(--gold-dim);
+  }
+  .nav-item .badge {
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 1px 7px;
+    border-radius: 10px;
+    background: var(--gold-dim);
+    color: var(--gold);
+  }
+  .nav-item .badge.blue { background: var(--blue-dim); color: var(--blue); }
+  .nav-item .badge.green { background: var(--green-dim); color: var(--green); }
+  .nav-item .badge.purple { background: var(--purple-dim); color: var(--purple); }
+  .sidebar-footer {
+    margin-top: auto;
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  /* MAIN CONTENT */
+  .main {
+    margin-left: var(--sidebar-w);
+    min-height: 100vh;
+  }
+
+  /* HERO */
+  .hero {
+    padding: 48px 48px 32px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(212,168,75,0.06) 0%, transparent 100%);
+  }
+  .hero-eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 12px;
+  }
+  .hero h1 {
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+  .hero h1 span { color: var(--gold); }
+  .hero .hero-sub {
+    font-size: 16px;
+    color: var(--text-secondary);
+    max-width: 700px;
+    margin-bottom: 24px;
+  }
+  .stats-bar {
+    display: flex;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+  .stat {
+    display: flex;
+    flex-direction: column;
+  }
+  .stat-value {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--gold-light);
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 4px;
+  }
+
+  /* SECTIONS */
+  .section {
+    padding: 40px 48px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .section-header h2 {
+    font-size: 22px;
+    font-weight: 600;
+  }
+  .section-header .pill {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 12px;
+    background: var(--green-dim);
+    color: var(--green);
+  }
+
+  /* PLAYERS CARDS */
+  .players-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .player-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+  .player-card h3 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .player-card .role {
+    font-size: 12px;
+    color: var(--gold);
+    font-weight: 500;
+    margin-bottom: 10px;
+  }
+  .player-card p {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+
+  /* CONNECTION CHAIN */
+  .chain {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.8;
+  }
+  .chain .arrow { color: var(--gold); }
+  .chain .name { color: var(--text); font-weight: 500; }
+
+  /* ZONE CARDS */
+  .zones-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 16px;
+  }
+  .zone-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    transition: all 0.2s;
+    cursor: default;
+  }
+  .zone-card:hover {
+    background: var(--card-hover);
+    border-color: var(--border-light);
+  }
+  .zone-card .zone-num {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+  .zone-card h3 {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    line-height: 1.3;
+  }
+  .zone-card p {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    margin-bottom: 12px;
+  }
+  .zone-card .finding {
+    font-size: 12px;
+    padding: 8px 12px;
+    background: var(--green-dim);
+    border-radius: var(--radius-sm);
+    color: var(--green);
+    line-height: 1.4;
+  }
+  .zone-card .finding::before {
+    content: "\2713  ";
+    font-weight: 700;
+  }
+
+  /* RESEARCH CARDS */
+  .research-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 16px;
+  }
+  .research-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .research-card-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .research-card-header .num {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--blue);
+    background: var(--blue-dim);
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+  .research-card-header h3 {
+    font-size: 14px;
+    font-weight: 600;
+    flex: 1;
+  }
+  .research-card-header .status {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--green);
+  }
+  .research-card-body {
+    padding: 16px 20px;
+  }
+  .research-card-body .takeaway {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    margin-bottom: 8px;
+    padding-left: 12px;
+    border-left: 2px solid var(--border-light);
+  }
+
+  /* DIVERGENT DIRECTIONS */
+  .direction {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 24px;
+    overflow: hidden;
+  }
+  .direction.rank-1 { border-color: var(--gold); }
+  .direction.rank-2 { border-color: var(--blue); }
+  .direction-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+  }
+  .direction.rank-1 .direction-header { background: var(--gold-dim); }
+  .direction.rank-2 .direction-header { background: var(--blue-dim); }
+  .rank-badge {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .rank-1 .rank-badge { background: var(--gold); color: #000; }
+  .rank-2 .rank-badge { background: var(--blue); color: #000; }
+  .rank-3 .rank-badge { background: var(--purple); color: #000; }
+  .rank-4 .rank-badge { background: var(--text-muted); color: #000; }
+  .direction-header h3 {
+    font-size: 17px;
+    font-weight: 600;
+    flex: 1;
+  }
+  .direction-header .one-line {
+    font-size: 13px;
+    color: var(--text-secondary);
+    font-style: italic;
+  }
+  .direction-header .toggle {
+    font-size: 20px;
+    color: var(--text-muted);
+    transition: transform 0.2s;
+  }
+  .direction.open .direction-header .toggle { transform: rotate(180deg); }
+  .direction-body {
+    padding: 24px;
+    display: none;
+  }
+  .direction.open .direction-body { display: block; }
+  .direction-body h4 {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--gold);
+    margin: 20px 0 8px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .direction-body h4:first-child { margin-top: 0; }
+  .direction-body p {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.7;
+    margin-bottom: 10px;
+  }
+  .direction-body .quote {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text);
+    text-align: center;
+    padding: 24px;
+    margin: 16px 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .direction-body .pinned {
+    background: rgba(255,255,255,0.03);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    margin-top: 16px;
+  }
+  .direction-body .pinned h5 {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+  .direction-body .pinned li {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+    margin-left: 16px;
+  }
+
+  /* IMAGE GALLERY */
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+    gap: 16px;
+  }
+  .gallery-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .gallery-item:hover {
+    border-color: var(--gold);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  }
+  .gallery-item img {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    display: block;
+  }
+  .gallery-item .caption {
+    padding: 12px 16px;
+  }
+  .gallery-item .caption h4 {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+  .gallery-item .caption span {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  /* LIGHTBOX */
+  .lightbox {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.92);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img {
+    max-width: 90vw;
+    max-height: 90vh;
+    border-radius: var(--radius);
+    box-shadow: 0 16px 64px rgba(0,0,0,0.5);
+  }
+
+  /* NEXT STEPS */
+  .steps-list {
+    list-style: none;
+  }
+  .steps-list li {
+    display: flex;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+    color: var(--text-secondary);
+    align-items: flex-start;
+  }
+  .steps-list li:last-child { border-bottom: none; }
+  .steps-list .who {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: var(--gold-dim);
+    color: var(--gold);
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* TABLE */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin: 16px 0;
+  }
+  .data-table th {
+    text-align: left;
+    padding: 10px 14px;
+    background: rgba(255,255,255,0.03);
+    border-bottom: 1px solid var(--border);
+    font-weight: 600;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+  }
+  .data-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-secondary);
+  }
+  .data-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .carrier-tag {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 4px;
+    display: inline-block;
+  }
+  .carrier-tag.rogers { background: rgba(255,68,68,0.15); color: #ff6b6b; }
+  .carrier-tag.telus { background: rgba(74,222,128,0.15); color: var(--green); }
+  .carrier-tag.bell { background: rgba(74,158,255,0.15); color: var(--blue); }
+
+  /* SYNTHESIS BOX */
+  .synthesis {
+    background: var(--gold-dim);
+    border: 1px solid rgba(212,168,75,0.3);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-top: 24px;
+  }
+  .synthesis h3 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--gold);
+    margin-bottom: 10px;
+  }
+  .synthesis p {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+  .synthesis .big-quote {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--gold-light);
+    margin-top: 16px;
+    line-height: 1.3;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .sidebar { display: none; }
+    .main { margin-left: 0; }
+    .hero, .section { padding: 24px; }
+    .players-grid, .zones-grid, .research-grid, .gallery-grid {
+      grid-template-columns: 1fr;
+    }
+    .stats-bar { gap: 20px; }
+  }
+
+  /* LINKS */
+  .direction-body a, .research-card-body a {
+    color: var(--gold-light);
+    text-decoration: underline;
+    text-decoration-color: rgba(240,200,112,0.3);
+    transition: text-decoration-color 0.15s;
+  }
+  .direction-body a:hover, .research-card-body a:hover {
+    text-decoration-color: var(--gold-light);
+  }
+  /* ROLE TAGS */
+  .role-tag {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    display: inline-block;
+    margin-right: 4px;
+  }
+  .role-tag.creative { background: var(--purple-dim); color: var(--purple); }
+  .role-tag.technologist { background: var(--blue-dim); color: var(--blue); }
+  .role-tag.producer { background: var(--gold-dim); color: var(--gold); }
+  .role-tag.carrier { background: var(--green-dim); color: var(--green); }
+  /* RISK BADGE */
+  .risk-badge {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 10px;
+    border-radius: 12px;
+    display: inline-block;
+  }
+  .risk-badge.low { background: var(--green-dim); color: var(--green); }
+  .risk-badge.medium { background: var(--gold-dim); color: var(--gold); }
+  .risk-badge.experimental { background: rgba(239,68,68,0.15); color: var(--red); }
+  /* GITHUB LINKS */
+  .github-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 8px 0 16px;
+  }
+  .github-link {
+    font-size: 12px;
+    font-family: var(--font-mono, 'SF Mono', monospace);
+    padding: 4px 10px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary);
+    text-decoration: none;
+    transition: all 0.15s;
+  }
+  .github-link:hover {
+    border-color: var(--gold);
+    color: var(--gold-light);
+    background: var(--gold-dim);
+  }
+  .github-link::before { content: "\2197 "; }
+  /* ACTION ITEMS */
+  .action-items { margin-top: 16px; }
+  .action-items h5 {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin: 12px 0 6px;
+  }
+  .action-item {
+    font-size: 13px;
+    color: var(--text-secondary);
+    padding: 8px 12px;
+    background: rgba(255,255,255,0.02);
+    border-left: 2px solid var(--border-light);
+    margin-bottom: 6px;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    line-height: 1.5;
+  }
+  /* VISION META ROW */
+  .vision-meta {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .vision-meta .budget {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-left: auto;
+  }
+  /* EXPANDABLE RESEARCH */
+  .research-card .research-card-body.expandable {
+    max-height: 120px;
+    overflow: hidden;
+    position: relative;
+    transition: max-height 0.3s;
+  }
+  .research-card.open .research-card-body.expandable {
+    max-height: 5000px;
+  }
+  .research-card .research-card-body.expandable::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 60px;
+    background: linear-gradient(transparent, var(--card));
+    pointer-events: none;
+  }
+  .research-card.open .research-card-body.expandable::after {
+    display: none;
+  }
+  .research-card-header { cursor: pointer; }
+  .research-card-header .toggle {
+    font-size: 16px;
+    color: var(--text-muted);
+    transition: transform 0.2s;
+    margin-left: auto;
+  }
+  .research-card.open .research-card-header .toggle { transform: rotate(180deg); }
+  .research-card-body h4 {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--blue);
+    margin: 14px 0 6px;
+  }
+  .research-card-body h4:first-child { margin-top: 4px; }
+  .research-card-body .data-table { font-size: 12px; margin: 8px 0; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--border-light); }
+</style>
+</head>
+<body>
+
+<!-- PASSWORD GATE -->
+<div id="gate" style="position:fixed;top:0;left:0;right:0;bottom:0;background:#08090d;z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column;">
+  <div style="text-align:center;max-width:360px;padding:40px;">
+    <div style="font-size:11px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#d4a84b;margin-bottom:16px;">Research Assistant</div>
+    <h2 style="font-size:24px;font-weight:600;color:#e8e8ec;margin-bottom:6px;">Convergence Blueprint</h2>
+    <p style="font-size:13px;color:#5c6070;margin-bottom:32px;">Evans + Di Giovanni // April 2026</p>
+    <input type="password" id="gate-pw" placeholder="Access code" autocomplete="off" autofocus
+      style="width:100%;padding:12px 16px;background:#12141a;border:1px solid #2a2d38;border-radius:10px;color:#e8e8ec;font-size:15px;outline:none;text-align:center;margin-bottom:12px;transition:border-color 0.2s;"
+      onfocus="this.style.borderColor='#d4a84b'" onblur="this.style.borderColor='#2a2d38'"
+      onkeydown="if(event.key==='Enter')checkGate()">
+    <button onclick="checkGate()"
+      style="width:100%;padding:10px 16px;background:#d4a84b;border:none;border-radius:10px;color:#000;font-size:14px;font-weight:600;cursor:pointer;transition:background 0.15s;"
+      onmouseover="this.style.background='#f0c870'" onmouseout="this.style.background='#d4a84b'">Enter</button>
+    <p id="gate-err" style="font-size:12px;color:#ef4444;margin-top:12px;opacity:0;transition:opacity 0.2s;"></p>
+  </div>
+</div>
+<script>
+(function(){
+  const HASH = 'e8c3f3d87ee23e76dc8a5f57f060f9a0f6a9a97fd55bb616eaad66fca7fadd1b';
+  async function sha256(str) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+  }
+  window.checkGate = async function() {
+    const pw = document.getElementById('gate-pw').value;
+    if (await sha256(pw) === HASH) {
+      document.getElementById('gate').style.display = 'none';
+      sessionStorage.setItem('convergence-auth', '1');
+    } else {
+      const err = document.getElementById('gate-err');
+      err.textContent = 'Incorrect access code';
+      err.style.opacity = '1';
+      const inp = document.getElementById('gate-pw');
+      inp.style.borderColor = '#ef4444';
+      inp.value = '';
+      setTimeout(() => { err.style.opacity = '0'; inp.style.borderColor = '#2a2d38'; }, 2000);
+    }
+  };
+  if (sessionStorage.getItem('convergence-auth') === '1') {
+    document.getElementById('gate').style.display = 'none';
+  }
+})();
+</script>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-brand">
+    <div class="logo">Research Assistant</div>
+    <div class="title">Convergence Blueprint</div>
+    <div class="subtitle">Evans + Di Giovanni // April 2026</div>
+  </div>
+
+  <div class="nav-section">Overview</div>
+  <a class="nav-item active" href="#overview" onclick="setActive(this)">Executive Summary</a>
+  <a class="nav-item" href="#players" onclick="setActive(this)">The Players</a>
+  <a class="nav-item" href="#carrier-stack" onclick="setActive(this)">Carrier Stack <span class="badge blue">3</span></a>
+
+  <div class="nav-section">Convergence</div>
+  <a class="nav-item" href="#zones" onclick="setActive(this)">Convergence Zones <span class="badge">11</span></a>
+
+  <div class="nav-section">Research</div>
+  <a class="nav-item" href="#research" onclick="setActive(this)">Research Reports <span class="badge green">6/6</span></a>
+
+  <div class="nav-section">Strategy</div>
+  <a class="nav-item" href="#directions" onclick="setActive(this)">Radical Visions <span class="badge purple">6</span></a>
+  <a class="nav-item" href="#synthesis" onclick="setActive(this)">Synthesis</a>
+
+  <div class="nav-section">Assets</div>
+  <a class="nav-item" href="#gallery" onclick="setActive(this)">Concept Gallery <span class="badge">6</span></a>
+  <a class="nav-item" href="#next-steps" onclick="setActive(this)">Next Steps</a>
+
+  <div class="sidebar-footer">
+    Source: Video call transcript, April 2026<br>
+    Connected through Jake Gold<br>
+    Research completed April 15, 2026
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- HERO -->
+  <section class="hero" id="overview">
+    <div class="hero-eyebrow">Convergence Blueprint</div>
+    <h1>Sean Evans + <span>Alido Di Giovanni</span></h1>
+    <p class="hero-sub">A technical and creative convergence map between an AI-driven immersive producer (Lanois collaborator) and a telecom infrastructure company with carrier-level 5G access, Nokia camera partnerships, and 50+ codec patents. This is not a meeting summary. This is a blueprint for something greater.</p>
+    <div class="stats-bar">
+      <div class="stat"><div class="stat-value">11</div><div class="stat-label">Convergence Zones</div></div>
+      <div class="stat"><div class="stat-value">6</div><div class="stat-label">Research Reports</div></div>
+      <div class="stat"><div class="stat-value">6</div><div class="stat-label">Radical Visions</div></div>
+      <div class="stat"><div class="stat-value">6</div><div class="stat-label">Concept Images</div></div>
+      <div class="stat"><div class="stat-value">37</div><div class="stat-label">Sean Claims Mapped</div></div>
+      <div class="stat"><div class="stat-value">22</div><div class="stat-label">Alido Claims Mapped</div></div>
+    </div>
+  </section>
+
+  <!-- PLAYERS -->
+  <section class="section" id="players">
+    <div class="section-header">
+      <h2>The Players</h2>
+    </div>
+    <div class="players-grid">
+      <div class="player-card">
+        <h3>Sean Evans</h3>
+        <div class="role">Artist / Technologist / Lanois Collaborator</div>
+        <p>360 and immersive capture since 2013. Seven Canadian Screen Awards (Hip doc). Disney, Vice, Samsung VR. Building AI-driven creative infrastructure: neural audio modeling (PT-93, Neve chain), stream diffusion pipelines (Daydream/FAL), JUCE plugin suite, spatial audio in Unity/Reaper/Fairlight. Multi-location production via Tailscale. The Rogers hologram disaster survivor.</p>
+      </div>
+      <div class="player-card">
+        <h3>Alido Di Giovanni</h3>
+        <div class="role">Telecom / Edge Compute / Carrier Infrastructure</div>
+        <p>Montreal-based. PhD-level codec engineers, 50+ patents. Software deployed inside carrier networks (Rogers, Bell, Verizon). CTO-level access at Rogers. Nokia camera co-development. Custom C audio engine under Unity. Camera-to-AI-to-projector feedback loops integrated with Resolume. Coming to Toronto May 5-8 for Departure field trials.</p>
+      </div>
+      <div class="player-card">
+        <h3>Ron Nessim</h3>
+        <div class="role">Operations / Field Work</div>
+        <p>Alido's colleague. Two Obsidian cameras. Handles scheduling, logistics, and field deployments. In Toronto May 5-8.</p>
+      </div>
+      <div class="player-card">
+        <h3>The Connection Chain</h3>
+        <div class="role">Network Map</div>
+        <div class="chain">
+          <span class="name">Jake Gold</span> <span class="arrow">&rarr;</span> <span class="name">Sean Evans</span> <span class="arrow">&rarr;</span> <span class="name">Dan Lanois</span> <span class="arrow">&rarr;</span> artist community<br>
+          <span class="name">Jake Gold</span> <span class="arrow">&rarr;</span> <span class="name">Randy Lennox</span> (Loft Entertainment) <span class="arrow">&rarr;</span> Rogers <span class="arrow">&rarr;</span> <span class="name">Alido</span><br>
+          <span class="name">Tony Chapman</span> independently referenced Jake Gold
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CARRIER STACK -->
+  <section class="section" id="carrier-stack">
+    <div class="section-header">
+      <h2>Canadian Carrier Stack</h2>
+      <span class="pill">Research Confirmed</span>
+    </div>
+    <p style="color:var(--text-secondary);margin-bottom:20px;max-width:700px;">The stack splits across three carriers. Each brings something the others don't have. Together they cover network, compute, and edge.</p>
+    <table class="data-table">
+      <thead>
+        <tr><th>Carrier</th><th>What They Have</th><th>What They Don't</th><th>Role in Stack</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="carrier-tag rogers">Rogers</span></td>
+          <td>First 5G SA in Canada (Mar 2022). First slicing trial (Feb 2024). First 5G-A (Jun 2025). Rogers Centre: $8M, 50K+ concurrent, 7.4 TB/show. Azure Edge Zones.</td>
+          <td>Sold data centers. <strong style="color:var(--red)">NO GPU infrastructure.</strong></td>
+          <td style="color:var(--text)">Network + QoD</td>
+        </tr>
+        <tr>
+          <td><span class="carrier-tag telus">TELUS</span></td>
+          <td>500 NVIDIA Hopper GPUs at Rimouski (99% renewable). Self-service AI Studio. Pay-per-token. L-SPARK startup program. Kamloops second facility planned.</td>
+          <td>Less aggressive 5G SA in Eastern Canada</td>
+          <td style="color:var(--text)">GPU Compute</td>
+        </tr>
+        <tr>
+          <td><span class="carrier-tag bell">Bell</span></td>
+          <td>AI Fabric (500+ MW). Groq inference. Hypertec GPUs. AWS Wavelength edge in Toronto (live Apr 2022). 5G+ Advanced (Mar 2026).</td>
+          <td>Enterprise/government focused. No public self-service.</td>
+          <td style="color:var(--text)">Edge in Toronto</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="synthesis" style="margin-top:16px;background:var(--blue-dim);border-color:rgba(74,158,255,0.3);">
+      <h3 style="color:var(--blue)">Key Insight</h3>
+      <p>Alido's "trusted vendor" status bridges all three. He can get QoD access from Rogers (no public dev portal yet), GPU compute from TELUS (L-SPARK startup program), and edge placement through Bell (AWS Wavelength). No single carrier has the full stack. Alido's relationships do.</p>
+    </div>
+  </section>
+
+  <!-- CONVERGENCE ZONES -->
+  <section class="section" id="zones">
+    <div class="section-header">
+      <h2>Convergence Zones</h2>
+      <span class="pill">11 Identified</span>
+    </div>
+    <div class="zones-grid">
+      <div class="zone-card">
+        <div class="zone-num">ZONE 1</div>
+        <h3>The Rogers Hologram</h3>
+        <p>Sean lived Alido's sales pitch. Rogers-sponsored hologram at Great Hall: 1000-1500ms latency broke the show. Ran 200ft of cable to a Bell DSL line. Alido's QoD solves this at the network level.</p>
+        <div class="finding">Rogers first 5G SA (2022), first slicing trial (2024). No public QoD portal yet. Azure APC is the dev path.</div>
+      </div>
+      <div class="zone-card">
+        <div class="zone-num">ZONE 2</div>
+        <h3>Lanois Studio as Living Lab</h3>
+        <p>Buddhist temple with Christie projector, instruments, generative AI pipeline. Add Nokia 5G cameras + edge compute + AI tracking = fully instrumented R&D lab that carriers fund and music benefits from.</p>
+        <div class="finding">Nokia 5G 8K 360 camera shipping Q2 2025. VDD reduces bandwidth 90%. IP67, built-in 5G modem.</div>
+      </div>
+      <div class="zone-card">
+        <div class="zone-num">ZONE 3</div>
+        <h3>Edge Compute Solves Inference Cost</h3>
+        <p>Sean spends $300+/day on FAL. Carriers have idle GPU clusters at 30-50% utilization. Mutual value: cheaper compute for Sean, higher utilization for the carrier.</p>
+        <div class="finding">NVIDIA benchmarks: 76% lower cost-per-token at edge. Spectrum deploying RTX PRO 6000 across 1,000+ edge centers.</div>
+      </div>
+      <div class="zone-card">
+        <div class="zone-num">ZONE 4</div>
+        <h3>The iPhone Studio</h3>
+        <p>Four iPhones on mic stands around a drum kit. Each captures Ambisonic audio, runs neural modeling of Dan's Neve chain, streams over 5G to edge for real-time spatial mixing.</p>
+        <div class="finding">NAM at sub-2.5ms on iPhone (Ampz). iOS 26 FOA recording. Full signal chain feasible at 5-10ms total.</div>
+      </div>
+      <div class="zone-card">
+        <div class="zone-num">ZONE 5</div>
+        <h3>Real-Time Generative Performance</h3>
+        <p>Dan plays, AI visuals respond on walls, Nokia cameras capture in 360, remote audiences on Vision Pro experience it with spatial audio. All on edge compute.</p>
+        <div class="finding">StreamDiffusion V2: 58 FPS on 4xH100. Daydream: Apache 2.0, Livepeer GPUs. Overworld: 60 FPS on consumer GPU.</div>
+      </div>
+      <div class="zone-card">
+        <div class="zone-num">ZONE 6</div>
+        <h3>Spatial Audio End-to-End</h3>
+        <p>Nobody has the complete pipeline. Capture + AI tracking + custom engine + edge compute + carrier delivery + creative mixing. These two could build it.</p>
+        <div class="finding">Fairlight Live (announced Apr 14): FREE, ASAF native, OSC. First live mixer with Apple spatial audio support.</div>
+      </div>
+      <div class="zone-card">
+        <div class="zone-num">ZONE 7</div>
+        <h3>Dynamic Content at Scale</h3>
+        <p>Real-time event data feeds programmatic generation on edge compute. AI generates branded content, AR overlays. QoD delivers to every phone in the venue.</p>
+        <div class="finding">Rogers Centre proves venue-scale 5G. "Living Venues" concept validated by MSG Sphere lineage.</div>
+      </div>
+      <div class="zone-card">
+        <div class="zone-num">ZONE 8</div>
+        <h3>The Dan Test</h3>
+        <p>If Dan Lanois picks it up and uses it without instruction, it ships. He doesn't use email or computers. Lives on his phone. The ultimate product design constraint.</p>
+        <div class="finding" style="background:var(--gold-dim);color:var(--gold);">The entire consumer market is Dan. Most people won't tolerate friction.</div>
+      </div>
+      <div class="zone-card">
+        <div class="zone-num">ZONE 9</div>
+        <h3>Remote Production</h3>
+        <p>Sean's Tailscale mesh across 3 locations + Marta in LA. QoD-guaranteed carrier channels replace best-effort internet. NDI + edge codec optimization.</p>
+        <div class="finding">QoD profiles: QOS_E (500 Kbps) to QOS_L (20+ Mbps). Edge drops round-trip from 50-500ms to 5-12ms.</div>
+      </div>
+      <div class="zone-card">
+        <div class="zone-num">ZONE 10</div>
+        <h3>The Canadian Pipeline</h3>
+        <p>Every link in the chain is already connected. Jake Gold, Randy Lennox, Dan Lanois, Rogers CTO, Nokia, Intel. Nobody needs to be introduced. Just activated.</p>
+        <div class="finding">Departure: May 4-10, 40+ venues, 3,000+ delegates. Jake Gold on schedule. Funding stacks: FACTOR + CMF + Ontario Creates + L-SPARK.</div>
+      </div>
+      <div class="zone-card">
+        <div class="zone-num">ZONE 11</div>
+        <h3>Multi-Camera 360 Done Right</h3>
+        <p>Nokia will provide cameras. Motorized monopods. Director cuts between 360 perspectives live. Edge compute handles real-time stitching. Not a fishbowl.</p>
+        <div class="finding">Nokia VDD: 4-camera 8K setup drops from 600 Mbps to 60 Mbps. Multi-camera 360 over 5G is viable.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESEARCH REPORTS -->
+  <section class="section" id="research">
+    <div class="section-header">
+      <h2>Research Reports</h2>
+      <span class="pill">6/6 Complete</span>
+    </div>
+    <div class="research-grid" style="grid-template-columns:1fr">
+
+      <!-- Research 01 -->
+      <div class="research-card">
+        <div class="research-card-header" onclick="toggleResearch(this)">
+          <span class="num">01</span>
+          <h3>CAMARA APIs + 5G SA in Canada</h3>
+          <span class="status">&check; Complete</span>
+          <span class="toggle">&darr;</span>
+        </div>
+        <div class="research-card-body expandable">
+          <div class="takeaway">60 CAMARA APIs, 10 stable. QoD is production-ready. No public Canadian developer portal yet.</div>
+          <div class="takeaway">Access routes: Azure Programmable Connectivity (Rogers partner), Aduna/EnStream (Bell+Rogers+TELUS JV).</div>
+          <div class="takeaway">Jan 2026: CAMARA + MCP white paper. AI agents requesting network capabilities through standardized APIs.</div>
+
+          <h4>CAMARA / GSMA Open Gateway</h4>
+          <p>CAMARA is an open-source project (Linux Foundation, Apache 2.0) providing operator-agnostic network APIs. GSMA Open Gateway is the commercial go-to-market framework. 86 operator groups representing 300+ networks and 80% of global mobile connections are aligned. 60+ channel partners commercializing at scale.</p>
+
+          <h4>Stable Production APIs</h4>
+          <table class="data-table">
+            <thead><tr><th>API</th><th>What It Does</th></tr></thead>
+            <tbody>
+              <tr><td>Number Verification</td><td>Silently verifies mobile number belongs to requesting device. No SMS OTP.</td></tr>
+              <tr><td>SIM Swap</td><td>Detects recent SIM swap. Critical for fraud prevention.</td></tr>
+              <tr><td>Device Reachability</td><td>Checks if device is currently reachable on network.</td></tr>
+              <tr><td>Location Verification</td><td>Verifies device is within a specified geographic area.</td></tr>
+              <tr><td><strong>Quality on Demand (QoD)</strong></td><td>Request enhanced network performance (latency, throughput) for specific data flows.</td></tr>
+              <tr><td>QoS Profiles</td><td>Query available QoS profiles from the network.</td></tr>
+              <tr><td>Simple Edge Discovery</td><td>Discover nearest edge compute node to a device.</td></tr>
+            </tbody>
+          </table>
+
+          <h4>5G SA Status in Canada</h4>
+          <table class="data-table">
+            <thead><tr><th>Carrier</th><th>5G SA Launch</th><th>Key Milestones</th></tr></thead>
+            <tbody>
+              <tr><td><span class="carrier-tag rogers">Rogers</span></td><td>March 2022 (first in Canada)</td><td>First slicing trial Feb 2024 (Toronto, Montreal, Vancouver). First 5G-A June 2025. Rogers Centre: $8M, 50K+ concurrent, 7.4 TB/show.</td></tr>
+              <tr><td><span class="carrier-tag bell">Bell</span></td><td>March 2026 (5G+ Advanced)</td><td>Live across GTHA. Peak 4.3 Gbps. Target 60% population by end 2026.</td></tr>
+              <tr><td><span class="carrier-tag telus">TELUS</span></td><td>Live (Ericsson cloud-native)</td><td>90% population 5G coverage Q4 2025. Less aggressive SA in Eastern Canada.</td></tr>
+            </tbody>
+          </table>
+
+          <h4>QoD Profiles</h4>
+          <table class="data-table">
+            <thead><tr><th>Profile</th><th>Throughput</th><th>Use Case</th></tr></thead>
+            <tbody>
+              <tr><td>QOS_E</td><td>Up to 500 Kbps</td><td>Enhanced communication, prioritized low-bandwidth</td></tr>
+              <tr><td>QOS_S</td><td>Up to 4 Mbps</td><td>Small throughput guarantee</td></tr>
+              <tr><td>QOS_M</td><td>Up to 8 Mbps</td><td>Medium throughput guarantee</td></tr>
+              <tr><td><strong>QOS_L</strong></td><td><strong>Up to 20+ Mbps</strong></td><td><strong>Large throughput. Target for live immersive.</strong></td></tr>
+            </tbody>
+          </table>
+
+          <h4>Developer Access Paths</h4>
+          <p><strong>Azure Programmable Connectivity (APC):</strong> Microsoft's unified abstraction layer. <a href="https://learn.microsoft.com/en-us/azure/programmable-connectivity/" target="_blank">Rogers is a named partner</a>. Public preview.</p>
+          <p><strong>Aduna/EnStream:</strong> Ericsson venture. <a href="https://www.enstream.com/" target="_blank">EnStream (Bell/Rogers/Telus JV)</a> is the Canadian partner. Number Verification first; QoD coming.</p>
+          <p><strong>GSMA Sandbox:</strong> <a href="https://open-gateway.gsma.com/sandbox" target="_blank">Free testing environment</a> for CAMARA-compliant APIs.</p>
+
+          <h4>Implications</h4>
+          <p>Alido's trusted-vendor status bridges the gap between these APIs and production deployment. No public Canadian self-service QoD portal exists yet. Access requires enterprise engagement or aggregator partnership. The CAMARA + MCP white paper (Jan 2026) means AI agents could programmatically request network capabilities through standardized APIs.</p>
+
+          <div class="github-links">
+            <a class="github-link" href="https://github.com/camaraproject/QualityOnDemand" target="_blank">CAMARA QoD Spec</a>
+            <a class="github-link" href="https://camaraproject.org/" target="_blank">CAMARA Project</a>
+            <a class="github-link" href="https://www.gsma.com/solutions-and-impact/gsma-open-gateway/" target="_blank">GSMA Open Gateway</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Research 02 -->
+      <div class="research-card">
+        <div class="research-card-header" onclick="toggleResearch(this)">
+          <span class="num">02</span>
+          <h3>Edge Compute + Carrier GPUs</h3>
+          <span class="status">&check; Complete</span>
+          <span class="toggle">&darr;</span>
+        </div>
+        <div class="research-card-body expandable">
+          <div class="takeaway">Stack splits: Rogers = network, TELUS = GPU compute (Rimouski, 500 Hopper GPUs), Bell = edge (AWS Wavelength Toronto).</div>
+          <div class="takeaway">76% lower cost-per-token at edge under burst loads (NVIDIA AI Grid). Carrier GPU utilization: 30-50%.</div>
+          <div class="takeaway">Spectrum: 1,000+ edge data centers for animation rendering, 5-10ms latency. Comcast + Decart: real-time video gen, sub-12ms, 29-30 FPS.</div>
+
+          <h4>Canadian Carrier GPU Infrastructure</h4>
+          <table class="data-table">
+            <thead><tr><th>Carrier</th><th>GPU Infrastructure</th><th>Developer Access</th></tr></thead>
+            <tbody>
+              <tr><td><span class="carrier-tag telus">TELUS</span></td><td>Rimouski Sovereign AI Factory: 500 NVIDIA Hopper GPUs, 99% renewable. Second facility planned Kamloops, BC.</td><td>Self-service AI Studio, pay-per-token, <a href="https://www.l-spark.com/telus-sovereign-ai-factory/" target="_blank">L-SPARK startup program</a></td></tr>
+              <tr><td><span class="carrier-tag bell">Bell</span></td><td>AI Fabric: 500+ MW, Groq inference, Hypertec GPUs, 300 MW Saskatchewan facility. AWS Wavelength Toronto (live Apr 2022).</td><td>Enterprise/contract only. No public self-service.</td></tr>
+              <tr><td><span class="carrier-tag rogers">Rogers</span></td><td style="color:var(--red)"><strong>NO GPU infrastructure.</strong> Sold nine data centers to Qu Data Centres.</td><td>N/A. Network + QoD only.</td></tr>
+            </tbody>
+          </table>
+
+          <h4>Edge vs. Cloud Latency</h4>
+          <table class="data-table">
+            <thead><tr><th>Metric</th><th>Cloud</th><th>Edge</th><th>Improvement</th></tr></thead>
+            <tbody>
+              <tr><td>Network round-trip</td><td>50-500+ ms</td><td>5-12 ms</td><td>10-40x</td></tr>
+              <tr><td>Total inference (incl. network)</td><td>100-2000 ms</td><td>10-100 ms</td><td>5-20x</td></tr>
+              <tr><td>GPU compute alone</td><td>10-30 ms</td><td>10-30 ms</td><td><strong>Same</strong></td></tr>
+              <tr><td>Jitter/variability</td><td>High</td><td>Low/deterministic</td><td>Critical for real-time</td></tr>
+            </tbody>
+          </table>
+          <p style="font-size:12px;color:var(--text-muted);margin-top:4px">GPU compute speed is the same everywhere. Edge eliminates network latency, jitter, and egress costs.</p>
+
+          <h4>NVIDIA AI Grid Carrier Partnerships</h4>
+          <table class="data-table">
+            <thead><tr><th>Carrier</th><th>Partner</th><th>Focus</th></tr></thead>
+            <tbody>
+              <tr><td>Spectrum (Charter)</td><td>NVIDIA</td><td><strong>Animation rendering, CGI for studios.</strong> 1,000+ edge data centers, RTX PRO 6000 Blackwell, 5-10ms latency.</td></tr>
+              <tr><td>Comcast</td><td>NVIDIA + Decart</td><td><strong>Real-time video gen.</strong> Sub-12ms network latency, 29-30 FPS, 90-100% GPU utilization.</td></tr>
+              <tr><td>AT&amp;T</td><td>Cisco + NVIDIA</td><td>IoT, public safety, video analytics</td></tr>
+              <tr><td>T-Mobile</td><td>Nokia + NVIDIA</td><td>AI-RAN, smart city</td></tr>
+            </tbody>
+          </table>
+
+          <h4>Cost Comparison</h4>
+          <p><strong>Sean's current spend:</strong> $300+/day on FAL.ai. At $0.05/sec for video, that's ~100 minutes of generated video per day.</p>
+          <p><strong>Edge cost reduction:</strong> NVIDIA AI Grid benchmarks show 76% lower cost-per-token under burst loads, 52.8% at baseline. Theoretical $300/day &rarr; ~$72/day. <strong>But no drop-in replacement exists yet.</strong> The developer experience gap is the main barrier.</p>
+          <p><strong>GPU-as-a-Service market for telcos:</strong> $35-70 billion by 2030 (McKinsey), 30%+ CAGR. Carriers are desperate for workloads to justify GPU investments.</p>
+
+          <h4>Key Takeaway</h4>
+          <p>The stack splits across carriers: Rogers for network (5G SA, QoD), TELUS for GPU compute (Sovereign AI Factory), Bell for edge compute in Toronto (AWS Wavelength). Nobody has the full stack. Alido's relationships bridge all three.</p>
+        </div>
+      </div>
+
+      <!-- Research 03 -->
+      <div class="research-card">
+        <div class="research-card-header" onclick="toggleResearch(this)">
+          <span class="num">03</span>
+          <h3>Real-Time AI Video Generation</h3>
+          <span class="status">&check; Complete</span>
+          <span class="toggle">&darr;</span>
+        </div>
+        <div class="research-card-body expandable">
+          <div class="takeaway">StreamDiffusion V1: sub-10ms on RTX 4090. V2: 58.28 FPS with 14B model on 4x H100.</div>
+          <div class="takeaway">Daydream: open-source (Apache 2.0), Livepeer decentralized GPUs, Spout/Syphon/NDI/OSC/MIDI interfaces.</div>
+          <div class="takeaway">Overworld: 60 FPS world model on consumer GPU. BPM-sync via Ableton Link + look-ahead buffer.</div>
+
+          <h4>StreamDiffusion Benchmarks</h4>
+          <table class="data-table">
+            <thead><tr><th>Version</th><th>Performance</th><th>Hardware</th><th>Notes</th></tr></thead>
+            <tbody>
+              <tr><td>V1 (Dec 2023)</td><td>106 FPS Txt2Img, 94 FPS Img2Img (1-step)</td><td>RTX 4090</td><td><strong>Sub-10ms input-to-output latency</strong></td></tr>
+              <tr><td>V2 (Nov 2025)</td><td>58.28 FPS (14B model), 64.52 FPS (1.3B)</td><td>4x H100</td><td>True video with temporal coherence, pipeline parallelism</td></tr>
+            </tbody>
+          </table>
+          <p>Core innovations: Stream Batch (~1.5x speedup), Residual CFG (2.05x), Stochastic Similarity Filter (2.39x energy reduction), TensorRT acceleration.</p>
+
+          <h4>Daydream Platform</h4>
+          <p>Open-source platform for real-time AI video generation built on <a href="https://livepeer.org/" target="_blank">Livepeer's</a> decentralized GPU infrastructure. Apache 2.0 license.</p>
+          <p><strong>Models:</strong> StreamDiffusion V2 (fastest), LongLive (NVIDIA, narrative control), Krea Realtime 14B, RewardForcing, MemFlow. New models weekly.</p>
+          <p><strong>Interfaces:</strong> Spout/Syphon (near-zero-latency GPU texture sharing with TouchDesigner, Resolume, Unity), NDI, OSC, MIDI, DMX, WebRTC, API.</p>
+          <p><strong>Pricing:</strong> Software free. Cloud inference: 10 free hours, then pay-per-use. Livepeer network: 50-80% cheaper than traditional cloud GPU.</p>
+
+          <h4>BPM-Sync Architecture</h4>
+          <p>Standard approach separates audio analysis from visual generation:</p>
+          <p style="font-family:monospace;font-size:12px;background:rgba(255,255,255,0.03);padding:12px;border-radius:var(--radius-sm)">Audio Source &rarr; BPM/Beat Detection &rarr; OSC/MIDI/Link &rarr; Visual Engine &rarr; Output</p>
+          <p><strong>Ableton Link</strong> is the dominant sync protocol. 40ms one-way delay is the threshold for acceptable musical sync. For visuals, humans tolerate ~80-100ms audio-visual offset. With StreamDiffusion V1 at 1-step (~10ms on RTX 4090), BPM alignment is nearly trivial.</p>
+
+          <h4>World Models</h4>
+          <table class="data-table">
+            <thead><tr><th>Model</th><th>FPS</th><th>Hardware</th><th>Notes</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Overworld/Waypoint-1.5</strong></td><td><strong>60</strong></td><td><strong>Consumer GPU, local</strong></td><td>First real-time diffusion world model on consumer hardware</td></tr>
+              <tr><td>Oasis (Decart)</td><td>20-30</td><td>H100</td><td>Real-time AI Minecraft</td></tr>
+              <tr><td>Genie 3 (DeepMind)</td><td>20-24</td><td>Cloud</td><td>Text/image to interactive 3D world</td></tr>
+              <tr><td>GameNGen (Google)</td><td>20</td><td>Single TPU</td><td>Playable DOOM, neural-generated</td></tr>
+            </tbody>
+          </table>
+
+          <h4>Camera &rarr; AI &rarr; Projector Loop</h4>
+          <p style="font-family:monospace;font-size:12px;background:rgba(255,255,255,0.03);padding:12px;border-radius:var(--radius-sm)">Camera &rarr; TouchDesigner (capture + audio analysis) &rarr; StreamDiffusionTD / Daydream API &rarr; Spout/Syphon/NDI &rarr; Resolume Arena (compositing, projection mapping) &rarr; Projectors</p>
+          <p>Proven production chain. NestNDI can stream up to 8K at 60fps. Alido's edge compute could replace Daydream's Livepeer network for the same inference at lower latency.</p>
+
+          <div class="github-links">
+            <a class="github-link" href="https://github.com/cumulo-autumn/StreamDiffusion" target="_blank">StreamDiffusion</a>
+            <a class="github-link" href="https://github.com/daydreaming-ai/daydream" target="_blank">Daydream</a>
+            <a class="github-link" href="https://github.com/overworld-engine" target="_blank">Overworld</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Research 04 -->
+      <div class="research-card">
+        <div class="research-card-header" onclick="toggleResearch(this)">
+          <span class="num">04</span>
+          <h3>Spatial Audio Pipeline</h3>
+          <span class="status">&check; Complete</span>
+          <span class="toggle">&darr;</span>
+        </div>
+        <div class="research-card-body expandable">
+          <div class="takeaway">Nobody has end-to-end. Fairlight Live (free, ASAF native) is the first live mixer with Apple spatial audio support.</div>
+          <div class="takeaway">Apple APAC: 80:1 compression (81 Mbps to ~1 Mbps). 5th-order Ambisonics + 15 audio objects.</div>
+          <div class="takeaway">Closest combo: d&amp;b Soundscape + Fairlight Live + APAC + custom C engine + 5G SA delivery.</div>
+
+          <h4>Ambisonic Orders</h4>
+          <table class="data-table">
+            <thead><tr><th>Order</th><th>Channels</th><th>Spatial Resolution</th><th>Typical Use</th></tr></thead>
+            <tbody>
+              <tr><td>1st (FOA)</td><td>4</td><td>Basic 3D</td><td>iPhone, prosumer mics</td></tr>
+              <tr><td>2nd</td><td>9</td><td>Improved</td><td>Voyage Audio Spatial Mic</td></tr>
+              <tr><td>3rd</td><td>16</td><td>Good</td><td>Professional production</td></tr>
+              <tr><td>5th</td><td>36</td><td>Very high</td><td>Apple Immersive Video (Vision Pro)</td></tr>
+            </tbody>
+          </table>
+
+          <h4>Delivery Formats Compared</h4>
+          <table class="data-table">
+            <thead><tr><th>Format</th><th>Bitrate</th><th>Key Feature</th><th>Licensing</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Apple ASAF/APAC</strong></td><td>~1 Mbps</td><td>5th-order Ambisonics + 15 objects. 80:1 compression.</td><td>Apple ecosystem</td></tr>
+              <tr><td>Dolby Atmos</td><td>384-768 kbps (DD+)</td><td>128 tracks (118 objects + 10 bed). Live sports proven.</td><td>Licensed, closed</td></tr>
+              <tr><td>Eclipsa (Google/Samsung)</td><td>TBD</td><td>Based on IAMF. YouTube supports uploads.</td><td><strong>Open-source, royalty-free</strong></td></tr>
+              <tr><td>Sony 360RA</td><td>~512-1024 kbps</td><td>Object-based, MPEG-H 3D Audio</td><td>Licensed</td></tr>
+            </tbody>
+          </table>
+
+          <h4>Fairlight Live (Announced NAB April 14, 2026)</h4>
+          <p>Blackmagic Design's <strong>free</strong> software-based live audio mixing solution. Hundreds to thousands of input channels.</p>
+          <table class="data-table">
+            <thead><tr><th>Feature</th><th>Fairlight Live</th><th>d&amp;b Soundscape</th><th>L-ISA</th></tr></thead>
+            <tbody>
+              <tr><td>Price</td><td><strong>Free</strong></td><td>Enterprise</td><td>Enterprise</td></tr>
+              <tr><td>Ambisonics</td><td>Yes (spherical panner)</td><td>Via En-Scene</td><td>96 objects</td></tr>
+              <tr><td>OSC Control</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+              <tr><td>SMPTE 2110</td><td><strong>Yes</strong></td><td>No (Dante)</td><td>No (Dante)</td></tr>
+              <tr><td><strong>ASAF Support</strong></td><td><strong>Yes</strong></td><td><strong>No</strong></td><td><strong>No</strong></td></tr>
+            </tbody>
+          </table>
+
+          <h4>AI Performer Tracking</h4>
+          <table class="data-table">
+            <thead><tr><th>System</th><th>Accuracy</th><th>Protocols</th></tr></thead>
+            <tbody>
+              <tr><td>Martin Audio Stagetracker II</td><td>2 cm</td><td>OSC, ArtNet</td></tr>
+              <tr><td>TiMax TrackerD4</td><td>10 cm</td><td>OSC, PosiStageNet, ArtNet</td></tr>
+              <tr><td>BlackTrax</td><td>IR LED markers</td><td>6DoF, integrates with d&amp;b, L-ISA, SpaceMap</td></tr>
+            </tbody>
+          </table>
+
+          <h4>The Gap Nobody Has Filled</h4>
+          <p style="font-family:monospace;font-size:12px;background:rgba(255,255,255,0.03);padding:12px;border-radius:var(--radius-sm)">Capture (Ambisonic mics + iPhone FOA) &rarr; Track (AI/RF) &rarr; Mix (Fairlight Live + custom C engine) &rarr; Render (venue PA + binaural stream) &rarr; Deliver (ASAF/APAC + Atmos + Eclipsa)</p>
+          <p><strong>Nobody has solved end-to-end.</strong> Dolby has no capture tools. d&amp;b has no consumer delivery. Apple had no live mixing tools until Fairlight Live. Google (Eclipsa) has no live tools. The closest combination: d&amp;b Soundscape + Fairlight Live + APAC + custom C engine + 5G SA delivery.</p>
+
+          <div class="github-links">
+            <a class="github-link" href="https://www.blackmagicdesign.com/products/fairlightlive" target="_blank">Fairlight Live</a>
+            <a class="github-link" href="https://developer.apple.com/spatial-audio/" target="_blank">Apple ASAF Spec</a>
+            <a class="github-link" href="https://www.flux.audio/project/spat-revolution/" target="_blank">SPAT Revolution</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Research 05 -->
+      <div class="research-card">
+        <div class="research-card-header" onclick="toggleResearch(this)">
+          <span class="num">05</span>
+          <h3>Departure + Nokia + Industry</h3>
+          <span class="status">&check; Complete</span>
+          <span class="toggle">&darr;</span>
+        </div>
+        <div class="research-card-body expandable">
+          <div class="takeaway">Departure: May 4-10, 40+ Toronto venues, 3,000+ delegates. Tech &amp; Innovation track. Jake Gold on schedule.</div>
+          <div class="takeaway">Nokia 5G 8K 360: VDD reduces bandwidth 90%. Shipping Q2 2025. Deployed at European sports venues.</div>
+          <div class="takeaway">Randy Lennox: Universal Music CEO &rarr; Bell Media President &rarr; Loft Entertainment/Departure. Order of Canada 2024.</div>
+
+          <h4>Departure Festival 2026</h4>
+          <p>Reimagined from 42-year-old Canadian Music Week. Joint venture: Randy Lennox's <strong>Loft Entertainment</strong> + <strong>Oak View Group</strong> (Tim Leiweke, Irving Azoff). May 4-10, 2026, downtown Toronto.</p>
+          <p><strong>Scale:</strong> 40+ venues, 200+ speakers, 3,000+ global delegates, 100+ festival events. Key venues: Hotel X, Massey Hall, Casa Loma, Scotiabank Arena.</p>
+          <p><strong>Seven conference tracks:</strong> Music, Radio &amp; Audio, Live Events &amp; Touring, <strong>Tech &amp; Innovation</strong>, Culture &amp; Creativity, Business &amp; Marketing, Film &amp; TV.</p>
+          <p><strong>Notable:</strong> <a href="https://www.departure.ca/" target="_blank">Jake Gold</a> on schedule (Hip 40th anniversary panel). Russell Peters. Kevin Lyman (Warped Tour).</p>
+
+          <h4>Nokia 5G 360 Camera</h4>
+          <table class="data-table">
+            <thead><tr><th>Spec</th><th>Detail</th></tr></thead>
+            <tbody>
+              <tr><td>Resolution</td><td>8K 360-degree video at 30fps</td></tr>
+              <tr><td>Audio</td><td>Nokia 3D spatial audio (OZO heritage)</td></tr>
+              <tr><td>Connectivity</td><td>5G, Wi-Fi, Ethernet</td></tr>
+              <tr><td>Durability</td><td>IP67 waterproof, shock-resistant</td></tr>
+              <tr><td><strong>VDD (Game Changer)</strong></td><td><strong>Viewport-Dependent Delivery: streams only viewer's FOV. Reduces bandwidth 90%.</strong></td></tr>
+            </tbody>
+          </table>
+          <p><strong>Bandwidth impact:</strong> 4-camera 8K setup: ~600 Mbps without VDD &rarr; ~60 Mbps with VDD. Multi-camera 360 over 5G becomes viable.</p>
+
+          <h4>Randy Lennox Career</h4>
+          <table class="data-table">
+            <thead><tr><th>Period</th><th>Role</th><th>Key Achievements</th></tr></thead>
+            <tbody>
+              <tr><td>2001-2015</td><td>CEO, Universal Music Canada</td><td>15 consecutive Music Company of the Year. Signed The Weeknd, Shawn Mendes, Drake, Bieber.</td></tr>
+              <tr><td>2017-2020</td><td>President, Bell Media</td><td>Grew Crave to ~3M subs. Produced "Long Time Running" (Hip doc).</td></tr>
+              <tr><td>2023+</td><td>CEO, Loft Entertainment / Departure</td><td>Officer of the Order of Canada (2024). First major-label exec to receive it.</td></tr>
+            </tbody>
+          </table>
+          <p><strong>Key context:</strong> Lennox went from Universal Music (artist relationships) to Bell Media (carrier/broadcast infrastructure) to Departure (live events + technology). He has relationships on both sides of the artist-to-carrier pipeline.</p>
+
+          <h4>Funding Programs</h4>
+          <table class="data-table">
+            <thead><tr><th>Program</th><th>Relevance</th><th>Funding</th></tr></thead>
+            <tbody>
+              <tr><td>FACTOR</td><td>Sound recordings, marketing, touring, digital content</td><td>Up to $67,500/album, $75K live performance</td></tr>
+              <tr><td>Canada Media Fund</td><td>Interactive Digital Media: XR, immersive, interactive</td><td>$346M/year total</td></tr>
+              <tr><td>Ontario Creates</td><td>IP Fund for games and XR</td><td>Up to $20K/project</td></tr>
+              <tr><td>Federal 5G money</td><td>5G and advanced networks infrastructure</td><td>$45M allocated</td></tr>
+            </tbody>
+          </table>
+          <p><strong>No single "5G + live music" program.</strong> But FACTOR + CMF + Ontario Creates + federal 5G money + TELUS L-SPARK could stack into a viable package. The <a href="https://www.l-spark.com/" target="_blank">TELUS 5G Lab (Montreal)</a> is the closest existing model: first 5G lab in Canada entirely dedicated to creative and entertainment industries.</p>
+        </div>
+      </div>
+
+      <!-- Research 06 -->
+      <div class="research-card">
+        <div class="research-card-header" onclick="toggleResearch(this)">
+          <span class="num">06</span>
+          <h3>Neural Audio + iPhone Studio</h3>
+          <span class="status">&check; Complete</span>
+          <span class="toggle">&darr;</span>
+        </div>
+        <div class="research-card-body expandable">
+          <div class="takeaway">No existing neural model of a Lexicon Prime Time anywhere. Genuine moat. Hybrid DSP + neural is the right approach.</div>
+          <div class="takeaway">NAM on iPhone: Ampz app, sub-2.5ms latency, 10-slot chain. Full signal chain feasible at 5-10ms.</div>
+          <div class="takeaway">iOS 26: native FOA recording. iPhone as room mic for spatial info. Supplement with close mics on kick/snare.</div>
+
+          <h4>Neural Amp Modeling (NAM)</h4>
+          <p>Free, open-source by Steven Atkinson. Black-box neural networks learn input-output relationship of analog gear. Training: ~15-20 minutes on GPU. Architectures: WaveNet (most powerful), LSTM (lighter), Slimmable NAM (2025). Model files: hundreds of KB, trivially portable. Quality: "Indistinguishable from real amps" in blind tests.</p>
+          <p><strong>Beyond guitar amps:</strong> NAM designed for "amplifiers, bass amps, effects pedals, preamps, outboard gear and complete signal chains." Community actively modeling studio EQs, saturation devices, mic preamps, compressors.</p>
+          <p style="background:var(--gold-dim);padding:12px;border-radius:var(--radius-sm);color:var(--gold);font-weight:600;margin:12px 0"><strong>No existing neural model of a Lexicon Prime Time anywhere.</strong> Not GitHub. Not commercial. Not research. Genuine market gap.</p>
+
+          <h4>The Lexicon Prime Time (Model 93, 1978)</h4>
+          <table class="data-table">
+            <thead><tr><th>Spec</th><th>Detail</th></tr></thead>
+            <tbody>
+              <tr><td>Architecture</td><td>Z80-based computer with audio I/O and RAM</td></tr>
+              <tr><td>Conversion</td><td>12-bit ADC/DAC with companding (DBX). "15-bit" claim = 12-bit + companding.</td></tr>
+              <tr><td>Delay (1x)</td><td>256ms at 12kHz bandwidth</td></tr>
+              <tr><td>Delay (4x)</td><td>1.024s at 3kHz (telephone quality). Lo-fi character.</td></tr>
+              <tr><td>Character</td><td>12-bit quantization grit, bandwidth reduction on multiply, VCO modulation, feedback accumulation</td></tr>
+            </tbody>
+          </table>
+          <p><strong>How Lanois uses it:</strong> Freeze/sample (2.5s loops), octave shifting via delay/sample rate knob, VCO stacking for "constant motion of nature that never repeats." The Eno/Lanois shimmer: AMS DMX 15-80s (pitch +1 oct) + Lexicon 224 (~5s decay) + Prime Time (modulated delay).</p>
+
+          <h4>NAM on iPhone</h4>
+          <table class="data-table">
+            <thead><tr><th>App</th><th>Latency</th><th>Capability</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Ampz</strong></td><td><strong>Sub-2.5ms</strong></td><td>Custom C++ engine, loads any .nam file, 10-slot chain with pitch shifting, drive, compression, reverb</td></tr>
+              <tr><td>NAM XT</td><td>Low</td><td>NAM player for iOS</td></tr>
+              <tr><td>IK ToneX</td><td>Low</td><td>AI Machine Modeling, AUv3 support</td></tr>
+            </tbody>
+          </table>
+          <p><strong>Full signal chain on iPhone:</strong> Feasible today. Mic model &rarr; preamp model &rarr; EQ model &rarr; compressor model, each adding 1-2ms. Chain of 4-5 models approaches 5-10ms total (equivalent to ~10 feet from amp). Practical path: LSTM for linear processors, WaveNet for nonlinear (saturating preamp, character compressor).</p>
+
+          <h4>iPhone as Spatial Capture</h4>
+          <p><strong>iOS 26:</strong> Native FOA recording via four mics. Dual-track: stereo AAC + APAC spatial. QuickTime Audio (.qta) containers.</p>
+          <p><strong>Four iPhones around a drum kit:</strong> High viability for supplementary room capture. Medium-Low as primary close mics. Challenges: clock sync (four independent devices drift), noise floor (cumulative MEMS noise), transient response (AGC may compress drum dynamics).</p>
+          <p><strong>Realistic path:</strong> iPhones as room/overhead mics for spatial info. Supplement with close mics on kick/snare. Apply neural mic modeling to everything.</p>
+
+          <h4>Opportunity Map</h4>
+          <table class="data-table">
+            <thead><tr><th>Concept</th><th>Feasibility</th><th>Differentiation</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Neural model of Prime Time</strong></td><td style="color:var(--green)"><strong>High</strong></td><td style="color:var(--gold)"><strong>No existing model. Genuine moat.</strong></td></tr>
+              <tr><td>Neural Neve/Pultec/LA-2A</td><td style="color:var(--green)">High</td><td>Many SW emulations exist, but neural captures of specific units are unique</td></tr>
+              <tr><td>Full signal chain on iPhone</td><td>Medium-High</td><td>Ampz demonstrates feasibility; stacking is the frontier</td></tr>
+              <tr><td>4 iPhones as drum mics</td><td>Medium (supplementary)</td><td>iOS 26 Ambisonics is the enabler</td></tr>
+            </tbody>
+          </table>
+
+          <div class="github-links">
+            <a class="github-link" href="https://github.com/sdatkinson/neural-amp-modeler" target="_blank">neural-amp-modeler</a>
+            <a class="github-link" href="https://github.com/jatinchowdhury18/RTNeural" target="_blank">RTNeural</a>
+            <a class="github-link" href="https://github.com/GuitarML/NeuralPi" target="_blank">NeuralPi</a>
+            <a class="github-link" href="https://github.com/juce-framework/JUCE" target="_blank">JUCE</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- RADICAL VISIONS -->
+  <section class="section" id="directions">
+    <div class="section-header">
+      <h2>Radical Visions</h2>
+      <span class="pill" style="background:var(--purple-dim);color:var(--purple)">6 Visions</span>
+    </div>
+    <p style="color:var(--text-secondary);margin-bottom:16px;max-width:700px;">6 divergent creative concepts at the intersection of spatial audio, carrier infrastructure, and immersive production. Each vision includes GitHub-linked technical approaches, artistic references, and role-based action items.</p>
+
+    <!-- Vision 1: The Shimmer Network -->
+    <div class="direction rank-1 open">
+      <div class="direction-header" onclick="toggleDirection(this)">
+        <div class="rank-badge">1</div>
+        <div style="flex:1">
+          <h3>The Shimmer Network</h3>
+          <div class="one-line">Lanois/Eno's 1983 feedback loop at city scale.</div>
+        </div>
+        <div class="toggle">&darr;</div>
+      </div>
+      <div class="direction-body">
+        <div class="vision-meta">
+          <span class="role-tag creative">Creative</span>
+          <span class="role-tag technologist">Technologist</span>
+          <span class="role-tag carrier">Carrier</span>
+          <span class="risk-badge medium">Medium Risk</span>
+          <span class="budget">$40K - $80K proof of concept</span>
+        </div>
+        <p>In 1983, the shimmer was a signal recirculating through a Lexicon 224 and a Prime Time, pitched up an octave, decaying back to silence because the system was closed. This vision opens the system. Dan plays a note in the temple studio. The signal routes through Alido's custom C audio engine, through Rogers 5G SA with QoD-guaranteed latency, to edge compute nodes running neural pitch shifting and reverb modeling. At a second venue across the city, the signal arrives, transformed but coherent. A second musician responds. The feedback loop spans a city. The shimmer doesn't decay because the network sustains it.</p>
+
+        <h4>Spatial Elements</h4>
+        <ul style="list-style:none;padding:0">
+          <li style="padding:4px 0;color:var(--text-secondary);font-size:13px">&bull; Two physically separated venues connected by QoD-guaranteed 5G SA channels</li>
+          <li style="padding:4px 0;color:var(--text-secondary);font-size:13px">&bull; Spatial audio rendered differently at each location based on performer position</li>
+          <li style="padding:4px 0;color:var(--text-secondary);font-size:13px">&bull; Christie projector displaying AI-generated visuals driven by recirculating audio signal</li>
+          <li style="padding:4px 0;color:var(--text-secondary);font-size:13px">&bull; Nokia 5G 8K camera capturing the multi-venue session as a single coherent piece</li>
+        </ul>
+
+        <h4>AI Integration</h4>
+        <ul style="list-style:none;padding:0">
+          <li style="padding:4px 0;color:var(--text-secondary);font-size:13px">&bull; Neural pitch shifting replacing original AMS DMX hardware (PT-93 model architecture)</li>
+          <li style="padding:4px 0;color:var(--text-secondary);font-size:13px">&bull; StreamDiffusion generating real-time visuals from audio feature extraction</li>
+          <li style="padding:4px 0;color:var(--text-secondary);font-size:13px">&bull; Edge inference on carrier GPU clusters for sub-10ms round-trip audio processing</li>
+          <li style="padding:4px 0;color:var(--text-secondary);font-size:13px">&bull; ASAF encoding for spatial audio delivery to remote Vision Pro viewers</li>
+        </ul>
+
+        <h4>Technical Approach</h4>
+        <p>Signal chain: Dan's analog output &rarr; ADC &rarr; iPhone Ambisonic capture &rarr; 5G SA uplink with QoD QOS_L (20+ Mbps) &rarr; Rogers edge node &rarr; Alido's C audio engine &rarr; neural pitch/reverb on carrier GPU &rarr; 5G SA downlink to second venue &rarr; DAC &rarr; speakers + Christie projector. Critical path: total round-trip latency under 20ms for musical coherence. Rogers 5G SA delivers 5-12ms edge latency. The shimmer chain runs as a persistent edge process, not per-request inference.</p>
+
+        <h4>Artistic References</h4>
+        <ul style="list-style:none;padding:0">
+          <li style="padding:4px 0;color:var(--text-secondary);font-size:13px">&bull; <a href="https://music.apple.com/album/ambient-1-music-for-airports/724485691" target="_blank">Brian Eno - Ambient 1: Music for Airports</a> - The canonical generative ambient work</li>
+          <li style="padding:4px 0;color:var(--text-secondary);font-size:13px">&bull; <a href="https://www.alvinlucier.org/" target="_blank">Alvin Lucier - I Am Sitting in a Room</a> - Audio recirculating through physical space until room resonance replaces the signal</li>
+          <li style="padding:4px 0;color:var(--text-secondary);font-size:13px">&bull; <a href="https://www.deeplistening.rpi.edu/" target="_blank">Pauline Oliveros - Deep Listening</a> - Spatial audio as practice, not technology</li>
+        </ul>
+
+        <h4>GitHub Libraries</h4>
+        <div class="github-links">
+          <a class="github-link" href="https://github.com/GuitarML/NeuralPi" target="_blank">GuitarML/NeuralPi</a>
+          <a class="github-link" href="https://github.com/cumulo-autumn/StreamDiffusion" target="_blank">StreamDiffusion</a>
+          <a class="github-link" href="https://github.com/libaudioverse/libaudioverse" target="_blank">libaudioverse</a>
+          <a class="github-link" href="https://github.com/camaraproject/QualityOnDemand" target="_blank">CAMARA QoD</a>
+        </div>
+
+        <div class="action-items">
+          <h5>For Creatives</h5>
+          <div class="action-item"><span class="role-tag creative">Creative</span> <strong>Record a test shimmer session</strong> in the temple studio using existing gear (Prime Time + Lexicon). Document the signal chain, timing, and artistic decisions. This becomes the reference for what the network version needs to feel like.</div>
+          <h5>For Technologists</h5>
+          <div class="action-item"><span class="role-tag technologist">Technologist</span> <strong>Prototype neural pitch shifting</strong> using NeuralPi architecture on a single edge node. Target: sub-5ms latency for pitch up one octave + 4-second decay tail.</div>
+          <div class="action-item"><span class="role-tag technologist">Technologist</span> <strong>Measure actual round-trip latency</strong> through Rogers 5G SA with QoD. Real numbers, not spec sheets. Use iperf3 + custom UDP audio packet test.</div>
+          <h5>For Producers</h5>
+          <div class="action-item"><span class="role-tag producer">Producer</span> <strong>Map the complete signal chain</strong> from analog input to network output. Identify every point where latency accumulates. Build a latency budget spreadsheet.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vision 2: The Living Lab -->
+    <div class="direction rank-2">
+      <div class="direction-header" onclick="toggleDirection(this)">
+        <div class="rank-badge">2</div>
+        <div style="flex:1">
+          <h3>The Living Lab</h3>
+          <div class="one-line">Dan's studio as always-on generative instrument.</div>
+        </div>
+        <div class="toggle">&darr;</div>
+      </div>
+      <div class="direction-body">
+        <div class="vision-meta">
+          <span class="role-tag creative">Creative</span>
+          <span class="role-tag technologist">Technologist</span>
+          <span class="role-tag carrier">Carrier</span>
+          <span class="risk-badge low">Low Risk</span>
+          <span class="budget">$25K - $50K for 6-month instrumentation</span>
+        </div>
+        <p>Stop thinking of the temple studio as a place where sessions happen. Think of it as an instrument that's always playing. Nokia 5G cameras always on. Edge compute always listening. StreamDiffusion always dreaming. Dan walks in at 2 AM, picks up a guitar, and the room is already responding. The walls shift. The projections adapt. He doesn't open an app. He plays. The room plays back.</p>
+        <p>After six months, the AI has seen thousands of hours of a master musician at work. The room develops taste. Not a generic AI. A specific intelligence shaped by Dan's practice. The studio develops a digital patina, like Sound City's room had an analog one.</p>
+
+        <h4>Spatial Elements</h4>
+        <ul style="list-style:none;padding:0">
+          <li style="padding:4px 0;color:var(--text-secondary);font-size:13px">&bull; 2-4 Nokia 5G 8K 360 cameras providing full room coverage (VDD: 240 Mbps for 4 cameras)</li>
+          <li style="padding:4px 0;color:var(--text-secondary);font-size:13px">&bull; Christie projector for AI-generated visual feedback</li>
+          <li style="padding:4px 0;color:var(--text-secondary);font-size:13px">&bull; Distributed speaker array for spatial audio rendering</li>
+          <li style="padding:4px 0;color:var(--text-secondary);font-size:13px">&bull; iPhone Ambisonic mics for fine-grained audio capture</li>
+        </ul>
+
+        <h4>AI Integration</h4>
+        <ul style="list-style:none;padding:0">
+          <li style="padding:4px 0;color:var(--text-secondary);font-size:13px">&bull; StreamDiffusion V2 (58 FPS on 4xH100) for real-time visual generation from audio features</li>
+          <li style="padding:4px 0;color:var(--text-secondary);font-size:13px">&bull; Overworld engine (60 FPS on consumer GPU, BPM-sync via Ableton Link)</li>
+          <li style="padding:4px 0;color:var(--text-secondary);font-size:13px">&bull; Daydream platform (Apache 2.0) for generative visual pipeline</li>
+          <li style="padding:4px 0;color:var(--text-secondary);font-size:13px">&bull; Continuous learning: every session trains the room's aesthetic model</li>
+        </ul>
+
+        <h4>Technical Approach</h4>
+        <p>Nokia VDD reduces 8K 360 bandwidth from 600 Mbps to 60 Mbps per camera. Four cameras: 240 Mbps total, within 5G SA capacity. Video feeds route to edge compute for real-time pose estimation and gesture tracking. Audio captures route through Alido's C engine for spatial positioning. StreamDiffusion generates responsive visuals. The loop: Dan plays &rarr; cameras see &rarr; edge processes &rarr; visuals project &rarr; Dan sees &rarr; Dan responds. Always on means always learning. Fixed monthly cost to the carrier.</p>
+
+        <h4>Artistic References</h4>
+        <ul style="list-style:none;padding:0">
+          <li style="padding:4px 0;color:var(--text-secondary);font-size:13px">&bull; <a href="https://www.ryojiikeda.com/project/testpattern/" target="_blank">Ryoji Ikeda - test pattern</a> - Data-driven audiovisual installation responding to environmental input</li>
+          <li style="padding:4px 0;color:var(--text-secondary);font-size:13px">&bull; <a href="https://www.teamlab.art/e/borderless-azabudai/" target="_blank">teamLab Borderless</a> - Rooms where digital art responds to presence and movement</li>
+          <li style="padding:4px 0;color:var(--text-secondary);font-size:13px">&bull; <a href="https://www.random-international.com/rain-room-2012" target="_blank">Random International - Rain Room</a> - Environment that responds to human presence</li>
+        </ul>
+
+        <h4>GitHub Libraries</h4>
+        <div class="github-links">
+          <a class="github-link" href="https://github.com/daydreaming-ai/daydream" target="_blank">Daydream</a>
+          <a class="github-link" href="https://github.com/google-ai-edge/mediapipe" target="_blank">MediaPipe</a>
+          <a class="github-link" href="https://github.com/librosa/librosa" target="_blank">librosa</a>
+          <a class="github-link" href="https://github.com/attwad/python-osc" target="_blank">python-osc</a>
+        </div>
+
+        <div class="action-items">
+          <h5>For Creatives</h5>
+          <div class="action-item"><span class="role-tag creative">Creative</span> <strong>Define the "room personality" aesthetic.</strong> What does the room dream about when nobody's playing? What color palette, motion vocabulary, level of abstraction? Create a 2-minute mood reel.</div>
+          <h5>For Technologists</h5>
+          <div class="action-item"><span class="role-tag technologist">Technologist</span> <strong>Set up a single Nokia 5G camera</strong> with continuous capture to edge storage. Measure: bandwidth, storage/day, VDD compression ratio in practice.</div>
+          <div class="action-item"><span class="role-tag technologist">Technologist</span> <strong>Build audio feature extraction pipeline:</strong> spectral centroid, onset detection, harmonic content, envelope following. Output as OSC to StreamDiffusion. The "ears" of the room.</div>
+          <h5>For Producers</h5>
+          <div class="action-item"><span class="role-tag producer">Producer</span> <strong>Negotiate 6-month edge compute allocation</strong> with TELUS through <a href="https://www.l-spark.com/" target="_blank">L-SPARK</a>. Frame: "We instrument a legendary producer's studio as a 5G showcase." Carrier gets content for MWC/NAB. You get free compute.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vision 3: The Ambisonic iPhone Array -->
+    <div class="direction rank-3">
+      <div class="direction-header" onclick="toggleDirection(this)">
+        <div class="rank-badge">3</div>
+        <div style="flex:1">
+          <h3>The Ambisonic iPhone Array</h3>
+          <div class="one-line">Spatial capture nobody has built.</div>
+        </div>
+        <div class="toggle">&darr;</div>
+      </div>
+      <div class="direction-body">
+        <div class="vision-meta">
+          <span class="role-tag technologist">Technologist</span>
+          <span class="role-tag creative">Creative</span>
+          <span class="risk-badge medium">Medium Risk</span>
+          <span class="budget">$15K - $30K</span>
+        </div>
+        <p>Four iPhones on mic stands around a drum kit. Each captures first-order Ambisonics (iOS 26 native). Each runs NAM neural models of Dan's Neve chain at sub-2.5ms latency via the Ampz engine. Each streams over 5G SA to edge compute where Fairlight Live (announced April 14, 2026, free, ASAF native) mixes the four spatial sources into a single 5th-order Ambisonic scene. Apple APAC compresses at 80:1. Delivered to Vision Pro.</p>
+        <p>Nobody has this pipeline. d&amp;b has spatial rendering. Dolby has Atmos. Apple has ASAF. Nokia has cameras. Nobody has the complete chain from capture through AI processing through carrier delivery through spatial rendering.</p>
+
+        <h4>Technical Approach</h4>
+        <p>Pipeline: iPhone FOA capture &rarr; NAM (CoreML, sub-2.5ms) &rarr; 5G SA uplink &rarr; Edge compute &rarr; Fairlight Live (OSC for spatial positioning) &rarr; ASAF encoding (5th-order Ambisonics + 15 audio objects) &rarr; APAC compression (80:1) &rarr; 5G SA downlink &rarr; Vision Pro spatial rendering. The iPhone array is cheap ($4K for four phones). The software is free (Fairlight Live, Ampz for NAM). The moat is the integration.</p>
+
+        <h4>Artistic References</h4>
+        <ul style="list-style:none;padding:0">
+          <li style="padding:4px 0;color:var(--text-secondary);font-size:13px">&bull; <a href="https://daniellanois.com/flesh-and-machine/" target="_blank">Daniel Lanois - Flesh and Machine</a> - Real-time audio processing as performance</li>
+          <li style="padding:4px 0;color:var(--text-secondary);font-size:13px">&bull; <a href="https://www.natashabarrett.org/" target="_blank">Natasha Barrett</a> - Pioneer in Ambisonic composition and spatial audio art</li>
+          <li style="padding:4px 0;color:var(--text-secondary);font-size:13px">&bull; <a href="https://www.flux.audio/project/spat-revolution/" target="_blank">Ircam SPAT Revolution</a> - Industry reference for object-based spatial audio</li>
+        </ul>
+
+        <h4>GitHub Libraries</h4>
+        <div class="github-links">
+          <a class="github-link" href="https://github.com/sdatkinson/neural-amp-modeler" target="_blank">neural-amp-modeler</a>
+          <a class="github-link" href="https://github.com/juce-framework/JUCE" target="_blank">JUCE</a>
+          <a class="github-link" href="https://github.com/andrewrk/libsoundio" target="_blank">libsoundio</a>
+        </div>
+
+        <div class="action-items">
+          <h5>For Creatives</h5>
+          <div class="action-item"><span class="role-tag creative">Creative</span> <strong>Record a test session with 4 iPhones around a drum kit</strong> in the temple. Raw capture. Listen back on AirPods Pro (spatial audio). Does it sound like being in the room?</div>
+          <h5>For Technologists</h5>
+          <div class="action-item"><span class="role-tag technologist">Technologist</span> <strong>Train a NAM model of Dan's Neve console</strong> (one channel strip). Test on iPhone via Ampz. Measure: latency, tonal accuracy, CPU load.</div>
+          <div class="action-item"><span class="role-tag technologist">Technologist</span> <strong>Get Fairlight Live running and test ASAF output.</strong> Connect to Resolume via OSC. Can you spatially position audio from Fairlight and have Resolume respond visually?</div>
+          <h5>For Producers</h5>
+          <div class="action-item"><span class="role-tag producer">Producer</span> <strong>Calculate the end-to-end latency budget</strong> for the full pipeline: iPhone &rarr; NAM &rarr; 5G &rarr; edge &rarr; Fairlight &rarr; ASAF &rarr; 5G &rarr; Vision Pro. Identify the weakest link.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vision 4: The PT-93 Moat -->
+    <div class="direction rank-4">
+      <div class="direction-header" onclick="toggleDirection(this)">
+        <div class="rank-badge">4</div>
+        <div style="flex:1">
+          <h3>The PT-93 Moat</h3>
+          <div class="one-line">Neural tone transfer as a service.</div>
+        </div>
+        <div class="toggle">&darr;</div>
+      </div>
+      <div class="direction-body">
+        <div class="vision-meta">
+          <span class="role-tag technologist">Technologist</span>
+          <span class="role-tag creative">Creative</span>
+          <span class="role-tag carrier">Carrier</span>
+          <span class="risk-badge medium">Medium Risk</span>
+          <span class="budget">$10K - $20K</span>
+        </div>
+        <p>There is no existing neural model of a Lexicon Prime Time anywhere. Dan's Prime Time is a specific unit shaped by 40+ years of use. Training a neural model creates a genuine moat: a digital artifact of irreplaceable analog gear deployed at network scale. Run it on carrier edge compute. Charge per-session. Let any musician in the world play through Dan Lanois's actual signal chain, rendered in real time on the nearest edge node.</p>
+
+        <h4>Technical Approach</h4>
+        <p>Hybrid: conventional DSP handles the delay line math, neural network handles the nonlinear character (saturation, modulation artifacts, filter resonance). Capture: DI signal &rarr; Prime Time &rarr; return, thousands of input/output pairs across full parameter space. Train using NAM's WaveNet architecture on TELUS GPU cluster. Validate: A/B blind test with Dan. Deploy as JUCE plugin + edge microservice. Edge accepts audio over low-latency UDP, processes, returns. Target 8-12ms round-trip on carrier edge.</p>
+
+        <h4>Artistic References</h4>
+        <ul style="list-style:none;padding:0">
+          <li style="padding:4px 0;color:var(--text-secondary);font-size:13px">&bull; <a href="https://www.uaudio.com/" target="_blank">Universal Audio</a> - Commercial precedent for neural modeling of analog gear. UA charges $299/plugin. Edge deployment is a different business model.</li>
+          <li style="padding:4px 0;color:var(--text-secondary);font-size:13px">&bull; <a href="https://www.kemper-amps.com/" target="_blank">Kemper Profiling Amplifier</a> - Proves musicians will pay for accurate digital models of analog gear</li>
+        </ul>
+
+        <h4>GitHub Libraries</h4>
+        <div class="github-links">
+          <a class="github-link" href="https://github.com/sdatkinson/neural-amp-modeler" target="_blank">neural-amp-modeler</a>
+          <a class="github-link" href="https://github.com/jatinchowdhury18/RTNeural" target="_blank">RTNeural</a>
+          <a class="github-link" href="https://github.com/juce-framework/JUCE" target="_blank">JUCE</a>
+          <a class="github-link" href="https://github.com/Alec-Wright/Automated-GuitarAmpModelling" target="_blank">Automated-GuitarAmpModelling</a>
+        </div>
+
+        <div class="action-items">
+          <h5>For Creatives</h5>
+          <div class="action-item"><span class="role-tag creative">Creative</span> <strong>Document every Prime Time setting Dan uses regularly.</strong> Photograph the unit. Record specific presets. The "recipe book" for training data capture.</div>
+          <h5>For Technologists</h5>
+          <div class="action-item"><span class="role-tag technologist">Technologist</span> <strong>Capture training data:</strong> sweep tones, impulse responses, musical content through the Prime Time at 20+ setting combinations. DI interface, 96kHz/24bit.</div>
+          <div class="action-item"><span class="role-tag technologist">Technologist</span> <strong>Train initial model</strong> using NAM framework on TELUS GPU cluster. A/B test against real unit. Document where the model fails. Iterate.</div>
+          <h5>For Producers</h5>
+          <div class="action-item"><span class="role-tag producer">Producer</span> <strong>Draft the IP framework:</strong> who owns the neural model? Sean built it, Dan's gear generated training data, TELUS compute trained it. Define ownership splits before training begins.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vision 5: The Departure Demo -->
+    <div class="direction rank-2">
+      <div class="direction-header" onclick="toggleDirection(this)">
+        <div class="rank-badge">5</div>
+        <div style="flex:1">
+          <h3>The Departure Demo</h3>
+          <div class="one-line">From hologram failure to live QoD showcase.</div>
+        </div>
+        <div class="toggle">&darr;</div>
+      </div>
+      <div class="direction-body">
+        <div class="vision-meta">
+          <span class="role-tag carrier">Carrier</span>
+          <span class="role-tag producer">Producer</span>
+          <span class="role-tag creative">Creative</span>
+          <span class="risk-badge low">Low Risk</span>
+          <span class="budget">$8K - $15K</span>
+        </div>
+        <p>The Rogers hologram broke at 1500ms. Sean ran 200 feet of cable to a Bell DSL line. That story is worth more than any pitch deck. Departure is May 4-10. Alido arrives May 5. The demo is simple: recreate the hologram setup, but this time on 5G SA with QoD guarantees. Side-by-side comparison: the old way (best-effort internet) vs. the new way (carrier-guaranteed). Latency monitor visible so everyone sees the numbers. 1500ms vs. 8ms. Let the infrastructure sell itself.</p>
+
+        <h4>Technical Approach</h4>
+        <p>Two identical video streams. Stream A: best-effort internet. Stream B: 5G SA with QoD QOS_L profile. Both displayed split-screen with visible latency counters. Performer does interactive content requiring low latency. Stream A breaks. Stream B works. The demo writes the pitch deck. Film everything with Nokia camera for carrier marketing. Randy Lennox is at Departure. Jake Gold is on schedule. Get them in the room.</p>
+
+        <h4>Artistic References</h4>
+        <ul style="list-style:none;padding:0">
+          <li style="padding:4px 0;color:var(--text-secondary);font-size:13px">&bull; <a href="https://www.thespherevegas.com/" target="_blank">MSG Sphere Las Vegas</a> - The $2.3B venue that proves carriers will invest in immersive infrastructure at scale</li>
+          <li style="padding:4px 0;color:var(--text-secondary);font-size:13px">&bull; <a href="https://en.wikipedia.org/wiki/Tupac_Shakur_hologram" target="_blank">Tupac Hologram - Coachella 2012</a> - Cultural moment that made hologram performance mainstream. Still running on broken infrastructure.</li>
+        </ul>
+
+        <h4>GitHub Libraries</h4>
+        <div class="github-links">
+          <a class="github-link" href="https://github.com/camaraproject/QualityOnDemand" target="_blank">CAMARA QoD</a>
+          <a class="github-link" href="https://github.com/cumulo-autumn/StreamDiffusion" target="_blank">StreamDiffusion</a>
+          <a class="github-link" href="https://github.com/obsproject/obs-websocket" target="_blank">OBS WebSocket</a>
+        </div>
+
+        <div class="action-items">
+          <h5>For Creatives</h5>
+          <div class="action-item"><span class="role-tag creative">Creative</span> <strong>Storyboard the demo.</strong> 5 minutes. What does the audience see? What breaks on Stream A? Script the "aha" moment. Visceral, not technical.</div>
+          <h5>For Technologists</h5>
+          <div class="action-item"><span class="role-tag technologist">Technologist</span> <strong>Before May 5:</strong> Record a 60-second screen capture of StreamDiffusion generating real-time visuals from audio input. Send to Alido. Not a deck. A thing that runs.</div>
+          <div class="action-item"><span class="role-tag technologist">Technologist</span> <strong>Set up the QoD comparison test harness.</strong> Two parallel streams, latency measurement, visible dashboard. Test on local network first.</div>
+          <h5>For Producers</h5>
+          <div class="action-item"><span class="role-tag producer">Producer</span> <strong>Get a slot at Departure Tech &amp; Innovation track.</strong> Talk to Jake Gold. 30 minutes. Call it "The Infrastructure is the Instrument."</div>
+          <div class="action-item"><span class="role-tag producer">Producer</span> <strong>Confirm Randy Lennox attendance</strong> and schedule 15 minutes. He needs to see the demo in person. He decides 2027 programming.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vision 6: Open Pipeline -->
+    <div class="direction rank-4">
+      <div class="direction-header" onclick="toggleDirection(this)">
+        <div class="rank-badge">6</div>
+        <div style="flex:1">
+          <h3>Open Pipeline, Proprietary Bridge</h3>
+          <div class="one-line">The platform architecture.</div>
+        </div>
+        <div class="toggle">&darr;</div>
+      </div>
+      <div class="direction-body">
+        <div class="vision-meta">
+          <span class="role-tag technologist">Technologist</span>
+          <span class="role-tag producer">Producer</span>
+          <span class="role-tag carrier">Carrier</span>
+          <span class="risk-badge experimental">Experimental</span>
+          <span class="budget">$100K - $250K MVP over 12 months</span>
+        </div>
+        <p>Sean is currently the runtime. He manually wires Resolume, TouchDesigner, Fairlight, StreamDiffusion, Unity, Daydream, Nokia cameras, iPhones, carrier QoD APIs, and edge GPU clusters using OSC, Spout, Tailscale, and prayer. The platform replaces Sean-as-runtime with a declarative layer.</p>
+        <p>Architecture: open-source creative tools specification (Apache 2.0) on top, proprietary carrier integration layer underneath. Anyone can build spatial media tools against the open spec. Nobody else has trusted-vendor deployment rights inside Rogers, Bell, and Verizon. That's the moat. Not the creative tools. The bridge between creative tools and carrier infrastructure.</p>
+
+        <h4>Technical Approach</h4>
+        <p><strong>Layer 1 (open):</strong> Scene description format, creative tool adapters (OSC, NDI, Spout, MIDI), spatial audio positioning spec.</p>
+        <p><strong>Layer 2 (proprietary):</strong> Carrier API abstraction (CAMARA QoD, edge compute provisioning, Nokia camera control), multi-carrier orchestration (Rogers network + TELUS GPU + Bell edge).</p>
+        <p><strong>Layer 3 (shared):</strong> Monitoring, logging, billing.</p>
+        <p>The 50+ codec patents, CTO-level carrier access, trusted-vendor status: all Layer 2. Build Layer 1 in the open to attract creative developers. Monetize Layer 2 through carrier partnerships.</p>
+
+        <h4>Artistic References</h4>
+        <ul style="list-style:none;padding:0">
+          <li style="padding:4px 0;color:var(--text-secondary);font-size:13px">&bull; <a href="https://processing.org/" target="_blank">Processing Foundation</a> - Open-source creative coding platform that built a global community</li>
+          <li style="padding:4px 0;color:var(--text-secondary);font-size:13px">&bull; <a href="https://derivative.ca/" target="_blank">TouchDesigner</a> - Current standard for real-time visual performance</li>
+          <li style="padding:4px 0;color:var(--text-secondary);font-size:13px">&bull; <a href="https://cycling74.com/products/max" target="_blank">Cycling '74 Max/MSP</a> - 30+ years of creative tool development</li>
+        </ul>
+
+        <h4>GitHub Libraries</h4>
+        <div class="github-links">
+          <a class="github-link" href="https://github.com/livepeer/go-livepeer" target="_blank">Livepeer</a>
+          <a class="github-link" href="https://github.com/camaraproject" target="_blank">CAMARA</a>
+          <a class="github-link" href="https://github.com/MylesBorins/node-osc" target="_blank">node-osc</a>
+        </div>
+
+        <div class="action-items">
+          <h5>For Creatives</h5>
+          <div class="action-item"><span class="role-tag creative">Creative</span> <strong>Document Sean's current manual wiring</strong> for one complete session: every tool, protocol, cable, config file. This is the requirements document for what the platform must automate.</div>
+          <h5>For Technologists</h5>
+          <div class="action-item"><span class="role-tag technologist">Technologist</span> <strong>Write the scene description spec.</strong> Start with one session type: "solo performer with generative visuals and spatial audio." Define the JSON schema.</div>
+          <div class="action-item"><span class="role-tag technologist">Technologist</span> <strong>Build a prototype carrier abstraction</strong> that provisions a QoD session through <a href="https://learn.microsoft.com/en-us/azure/programmable-connectivity/" target="_blank">Azure Programmable Connectivity</a>.</div>
+          <h5>For Producers</h5>
+          <div class="action-item"><span class="role-tag producer">Producer</span> <strong>Apply to L-SPARK / TELUS Sovereign AI Factory startup program.</strong> Frame: "spatial media runtime that monetizes carrier GPU and network infrastructure for creative applications."</div>
+          <div class="action-item"><span class="role-tag producer">Producer</span> <strong>Draft the IP framework before any code touches carrier infrastructure.</strong> Sean/Dan own all captures, derivatives, and trained models. Carrier gets usage rights for demo/marketing only.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SYNTHESIS -->
+  <section class="section" id="synthesis">
+    <div class="section-header">
+      <h2>Convergence Points</h2>
+    </div>
+
+    <div class="synthesis" style="margin-bottom:16px;">
+      <h3>Where Creative + Carrier + AI Create Something Nobody Has</h3>
+      <p>&bull; Every vision requires QoD-guaranteed carrier channels. Alido's trusted-vendor status is the single dependency that enables all of them.</p>
+      <p>&bull; The IP framework (Vision 6 action item) is <strong>prerequisite</strong> for all other visions. Legal before engineering.</p>
+      <p>&bull; The 60-second screen recording (Vision 5 action item) is the <strong>highest-leverage single action</strong> across all visions. Do this before May 5.</p>
+      <p>&bull; TELUS L-SPARK application enables Visions 1, 2, and 4 (edge GPU for shimmer processing, always-on compute, PT-93 training). One application, three visions.</p>
+      <p>&bull; Fairlight Live (just shipped) is the missing piece for Visions 1, 2, and 3. Test it immediately.</p>
+    </div>
+
+    <div class="synthesis" style="margin-bottom:16px;background:var(--blue-dim);border-color:rgba(74,158,255,0.3);">
+      <h3 style="color:var(--blue)">What If...?</h3>
+      <p>&bull; What if the shimmer chain ran continuously for a month, accumulating layers, and the resulting artifact became source material for Dan's next album?</p>
+      <p>&bull; What if every Departure venue had a Nokia camera and they were all connected through the same edge compute cluster, creating a city-wide generative instrument?</p>
+      <p>&bull; What if the PT-93 neural model was released as an open-source benchmark, attracting the audio ML community to model every legendary piece of gear?</p>
+      <p>&bull; What if the iPhone array concept was packaged as a consumer product: "spatial recording studio in your pocket" for $4K?</p>
+      <p>&bull; What if the platform spec became a Canadian standard, funded by FACTOR + CMF + Ontario Creates, positioning Canada as the global leader in spatial media infrastructure?</p>
+    </div>
+
+    <div class="synthesis" style="margin-bottom:16px;background:var(--purple-dim);border-color:rgba(167,139,250,0.3);">
+      <h3 style="color:var(--purple)">Constraints to Break</h3>
+      <p>&bull; Live performance requires everyone in the same room. <strong>The shimmer network proves they don't even need to be in the same city.</strong></p>
+      <p>&bull; Neural audio modeling is a studio tool. <strong>Edge deployment makes it a network service.</strong></p>
+      <p>&bull; Spatial audio is a playback technology. <strong>The iPhone array makes it a capture technology.</strong></p>
+      <p>&bull; Carrier infrastructure is a pipe. <strong>The platform architecture makes it an instrument.</strong></p>
+      <p>&bull; A demo needs to be polished. <strong>The Departure demo needs to show the failure side-by-side with the fix.</strong></p>
+    </div>
+
+    <div class="synthesis" style="margin-top:24px;">
+      <h3>The Best Ideas Here Are the Ones You Can Demo Before May 5</h3>
+      <p>Six visions. Three Oblique Strategies cards. Six research reports confirming the technology exists. The carriers have the infrastructure. The artists have the vision. The research confirms the integration points. What's missing is the 60-second screen recording that turns a convergence map into a pitch that writes itself.</p>
+      <div class="big-quote">"The infrastructure is catching up to the art, not the other way around. Lead with art."</div>
+    </div>
+  </section>
+
+  <!-- GALLERY -->
+  <section class="section" id="gallery">
+    <div class="section-header">
+      <h2>Concept Gallery</h2>
+      <span class="pill">6 Images</span>
+    </div>
+    <div class="gallery-grid">
+      <div class="gallery-item" onclick="openLightbox('concepts/01-lanois-studio-lab.png')">
+        <img src="concepts/01-lanois-studio-lab.png" alt="Lanois Studio Lab" loading="lazy">
+        <div class="caption"><h4>Lanois Studio as Living Laboratory</h4><span>Zone 2: Buddhist temple with projection mapping, Nokia cameras, generative AI visuals</span></div>
+      </div>
+      <div class="gallery-item" onclick="openLightbox('concepts/02-iphone-studio.png')">
+        <img src="concepts/02-iphone-studio.png" alt="iPhone Studio" loading="lazy">
+        <div class="caption"><h4>The iPhone Studio</h4><span>Zone 4: Four iPhones around drum kit with Ambisonic spatial audio capture</span></div>
+      </div>
+      <div class="gallery-item" onclick="openLightbox('concepts/03-generative-performance.png')">
+        <img src="concepts/03-generative-performance.png" alt="Generative Performance" loading="lazy">
+        <div class="caption"><h4>Real-Time Generative Performance</h4><span>Zone 5: Musician with AI-responsive visuals, Nokia cameras, audience on Vision Pro</span></div>
+      </div>
+      <div class="gallery-item" onclick="openLightbox('concepts/04-spatial-audio-pipeline.png')">
+        <img src="concepts/04-spatial-audio-pipeline.png" alt="Spatial Audio Pipeline" loading="lazy">
+        <div class="caption"><h4>Spatial Audio End-to-End Pipeline</h4><span>Zone 6: Capture to AI tracking to Fairlight mixing to edge encoding to Vision Pro delivery</span></div>
+      </div>
+      <div class="gallery-item" onclick="openLightbox('concepts/05-departure-network.png')">
+        <img src="concepts/05-departure-network.png" alt="Departure Network" loading="lazy">
+        <div class="caption"><h4>The Canadian Pipeline</h4><span>Zone 10: Toronto aerial with 40+ interconnected venues and carrier data flows</span></div>
+      </div>
+      <div class="gallery-item" onclick="openLightbox('concepts/06-rogers-hologram.png')">
+        <img src="concepts/06-rogers-hologram.png" alt="Rogers Hologram" loading="lazy">
+        <div class="caption"><h4>The Rogers Hologram: Before/After</h4><span>Zone 1: 1500ms infrastructure failure vs. 5ms guaranteed quality</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NEXT STEPS -->
+  <section class="section" id="next-steps">
+    <div class="section-header">
+      <h2>Next Steps</h2>
+    </div>
+    <h3 style="font-size:15px;margin-bottom:16px;color:var(--gold);">Immediate</h3>
+    <ol class="steps-list">
+      <li><span class="who">Sean</span> Wait for API documentation from Alido/Ron. Map every endpoint to existing pipeline capabilities.</li>
+      <li><span class="who">Sean</span> Prepare demo package for studio visit (May 5-8): stream diffusion, neural modeling plugins, projection mapping, phone mic experiments.</li>
+      <li><span class="who">Sean</span> Connect with Jake Gold for in-person meeting during Departure. Gold is on the Hip 40th anniversary panel.</li>
+      <li><span class="who">Sean</span> Apply to L-SPARK / TELUS Sovereign AI Factory startup program for reserved GPU compute.</li>
+      <li><span class="who">Sean</span> Get Azure access and prototype against Azure Programmable Connectivity (Rogers QoD path).</li>
+      <li><span class="who">Alido</span> Send CAMARA API docs + platform specs + Nokia camera specs.</li>
+      <li><span class="who">Both</span> Identify a specific experiment for the May visit. Something small, demonstrable, impressive.</li>
+      <li><span class="who">Both</span> Schedule around Lorna's move (May 6) during Departure overlap.</li>
+    </ol>
+    <h3 style="font-size:15px;margin:24px 0 16px;color:var(--gold);">Strategic</h3>
+    <ol class="steps-list">
+      <li><span class="who">Both</span> Position Lanois studio as permanent R&D lab. TELUS 5G Lab Montreal is the model.</li>
+      <li><span class="who">Both</span> Build joint deck (Sean's creative pipeline + Alido's network infrastructure) for Rogers, Bell, Nokia.</li>
+      <li><span class="who">Both</span> Identify 2-3 Departure shows for Nokia 5G camera + generative pipeline. Target: Tech &amp; Innovation track.</li>
+      <li><span class="who">Both</span> Assemble spatial audio stack: Fairlight Live + performer tracking + custom C engine + 5G SA delivery.</li>
+      <li><span class="who">Both</span> Stack funding: FACTOR + CMF + Ontario Creates + federal 5G money + L-SPARK.</li>
+      <li><span class="who">Both</span> Target Departure 2027 Tech &amp; Innovation track for full pipeline demo.</li>
+    </ol>
+  </section>
+
+</div>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <img id="lightbox-img" src="" alt="Enlarged concept image">
+</div>
+
+<script>
+  function setActive(el) {
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  function toggleDirection(header) {
+    header.closest('.direction').classList.toggle('open');
+  }
+
+  function toggleResearch(header) {
+    header.closest('.research-card').classList.toggle('open');
+  }
+
+  function openLightbox(src) {
+    document.getElementById('lightbox-img').src = src;
+    document.getElementById('lightbox').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeLightbox() {
+    document.getElementById('lightbox').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeLightbox();
+  });
+
+  // Scroll spy
+  const sections = document.querySelectorAll('section[id]');
+  const navItems = document.querySelectorAll('.nav-item[href]');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => {
+      if (window.scrollY >= s.offsetTop - 120) current = s.id;
+    });
+    navItems.forEach(n => {
+      n.classList.remove('active');
+      if (n.getAttribute('href') === '#' + current) n.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>
